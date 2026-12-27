@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLGA ADMIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050807;--card:#0f1412;--card2:#141a17;--line:#1a231f;--line2:#243029;--txt:#eef5f1;--dim:#8b9c94;--dim2:#4c5c55;--em:#10d98c;--red:#ff5c5c;--amb:#f5b942;--purple:#b388ff;--blue:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(16,217,140,.14),transparent 60%),var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.45;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit;color:inherit;background:none;border:none;outline:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.22);border-top-color:currentColor;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:28px;animation:rise .3s ease}
+.login-card h1{font-size:26px;font-weight:900;text-align:center;margin-bottom:6px;background:linear-gradient(180deg,#fff,#8fe9c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-card .sub{text-align:center;font-size:12px;color:var(--dim);letter-spacing:.2em;text-transform:uppercase;margin-bottom:24px}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.login-field input{width:100%;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:14px;font-size:15px;color:var(--txt);font-family:monospace}
+.login-field input:focus{border-color:var(--em)}
+.login-btn{width:100%;padding:15px;border-radius:14px;background:linear-gradient(135deg,#10d98c,#00a86b);color:#001a0e;font-size:15px;font-weight:900;cursor:pointer;margin-top:8px}
+.login-btn:disabled{opacity:.6;cursor:not-allowed}
+.login-toggle{text-align:center;margin-top:14px;font-size:12.5px;color:var(--dim)}
+.login-toggle b{color:var(--em);cursor:pointer}
+.login-err{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.35);color:var(--red);padding:10px;border-radius:10px;font-size:12.5px;margin-top:12px;display:none}
+.login-err.show{display:block}
+
+.admin-dash{display:none;padding:18px;max-width:1200px;margin:0 auto}
+.admin-dash.show{display:block;animation:rise .2s ease}
+.ad-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.ad-top h2{font-size:22px;font-weight:900;background:linear-gradient(180deg,#fff,#8fe9c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ad-top .logout{padding:8px 16px;border-radius:10px;background:rgba(255,92,92,.12);border:1px solid rgba(255,92,92,.35);color:var(--red);font-weight:700;font-size:13px;cursor:pointer}
+.ad-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.ad-stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.ad-stat .l{font-size:10px;font-weight:700;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.ad-stat .n{font-size:26px;font-weight:900}
+.ad-stat.total .n{color:#fff}.ad-stat.on .n{color:var(--em)}.ad-stat.off .n{color:var(--dim)}.ad-stat.fb .n{color:var(--blue)}.ad-stat.sms .n{color:var(--amb)}.ad-stat.users .n{color:var(--purple)}
+.ad-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.ad-section h3{font-size:15px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.ad-section h3 .badge{background:rgba(16,217,140,.15);color:var(--em);font-size:11px;padding:2px 8px;border-radius:10px;font-weight:700}
+.user-block{background:var(--card2);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.user-head{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.user-head .uname{flex:1;font-size:14px;font-weight:800;color:#fff}
+.user-head .cnt{font-size:11px;color:var(--dim);background:var(--card);padding:2px 8px;border-radius:10px}
+.user-body{padding:0 14px 12px;display:none}
+.user-body.open{display:block}
+.fb-url{font-size:12px;color:var(--dim);font-family:monospace;padding:6px 0;border-bottom:1px solid var(--line);word-break:break-all;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.fb-url:last-child{border-bottom:none}
+.mini-btn{padding:6px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--dim);font-size:11.5px;font-weight:700;cursor:pointer;flex-shrink:0}
+.mini-btn.em{color:var(--em);border-color:rgba(16,217,140,.35)}
+.mini-btn.red{color:var(--red);border-color:rgba(255,92,92,.35)}
+.mini-btn.blue{color:var(--blue);border-color:rgba(37,99,235,.35)}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.edit-field label{display:block;font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.edit-field input,.edit-field textarea{width:100%;background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:11px 12px;font-size:13px;color:var(--txt)}
+.edit-field input:focus,.edit-field textarea:focus{border-color:var(--em)}
+.edit-field textarea{min-height:80px;resize:vertical}
+.save-btn{padding:10px 20px;border-radius:10px;background:linear-gradient(135deg,#10d98c,#00a86b);color:#001a0e;font-weight:800;font-size:13px;cursor:pointer;margin-top:12px}
+.toggle{display:flex;align-items:center;gap:10px;margin:10px 0}
+.toggle input{width:18px;height:18px;accent-color:var(--em)}
+.lock-state{padding:10px 14px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:12px}
+.lock-state.locked{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.35);color:var(--red)}
+.lock-state.unlocked{background:rgba(16,217,140,.1);border:1px solid rgba(16,217,140,.35);color:var(--em)}
+.toast{position:fixed;bottom:22px;right:16px;z-index:200;background:var(--card);border:1px solid var(--line2);border-left:3px solid var(--em);padding:13px 16px;border-radius:10px;font-size:12.5px;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none;max-width:300px;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{border-left-color:var(--red)}
+
+/* Image uploader */
+.img-up{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.img-prev{width:64px;height:64px;border-radius:50%;border:1px dashed var(--line2);background:var(--card2);background-size:cover;background-position:center;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--dim2);font-size:10px;text-align:center;overflow:hidden}
+.img-prev.square{border-radius:12px;width:120px;height:80px}
+.img-up .up-info{flex:1;min-width:0}
+.img-up .up-info p{font-size:12px;color:var(--dim);margin-bottom:8px;line-height:1.4}
+.up-btn{padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--txt);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.up-btn:hover{border-color:var(--em);color:var(--em)}
+.up-btn.red{color:var(--red);border-color:rgba(255,92,92,.35);margin-left:6px}
+@media(max-width:600px){.edit-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <h1>VOLGA ADMIN</h1>
+    <div class="sub">Access Control</div>
+    <div class="login-field">
+      <label id="keyLabel">Access Key 🗝️</label>
+      <input type="password" id="keyInput" placeholder="Enter access key">
+    </div>
+    <button class="login-btn" id="loginBtn">Unlock</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="login-toggle"><b id="useRecovery">Use Recovery Key instead</b></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="admin-dash" id="adminDash">
+  <div class="ad-top">
+    <h2>Admin Dashboard</h2>
+    <button class="logout" id="logoutBtn">Logout</button>
+  </div>
+
+  <div class="ad-stats" id="adStats"></div>
+
+  <div class="ad-section">
+    <h3>Users &amp; Firebase <span class="badge" id="accBadge">0</span></h3>
+    <div id="usersList"></div>
+  </div>
+
+  <div class="ad-section">
+    <h3>Panel Edit</h3>
+
+    <div class="img-up">
+      <div class="img-prev" id="dpPreview">DP</div>
+      <div class="up-info">
+        <p>Profile image — top-left circle me dikhega (VOLGA ke left me). Gallery se choose karo.</p>
+        <button class="up-btn" id="dpPick">Choose Image</button>
+        <button class="up-btn red" id="dpClear" style="display:none">Remove</button>
+        <input type="file" id="dpInput" accept="image/*" style="display:none">
+      </div>
+    </div>
+
+    <div class="edit-grid">
+      <div class="edit-field"><label>Telegram Link</label><input id="cfgTg" placeholder="https://t.me/..."></div>
+      <div class="edit-field"><label>Brand Title</label><input id="cfgTitle" placeholder="VOLGA"></div>
+      <div class="edit-field"><label>Brand Subtitle</label><input id="cfgSub" placeholder="VOLGA STOCKS"></div>
+      <div class="edit-field"><label>Dev Credit</label><input id="cfgDev" placeholder="@VolgaStocks"></div>
+      <div class="edit-field"><label>Android Fallback</label><input id="cfgAndroid" placeholder="@volgaPVTpanel"></div>
+      <div class="edit-field"><label>Network Fallback</label><input id="cfgNetwork" placeholder="@VolgaStocks"></div>
+    </div>
+    <button class="save-btn" id="saveConfig">Save Config</button>
+  </div>
+
+  <div class="ad-section">
+    <h3>Broadcast</h3>
+
+    <div class="img-up">
+      <div class="img-prev square" id="bcPreview">No Image</div>
+      <div class="up-info">
+        <p>Optional image — gallery se choose karo. Neeche text caption bhi likh sakte ho.</p>
+        <button class="up-btn" id="bcPick">Choose Image</button>
+        <button class="up-btn red" id="bcClear" style="display:none">Remove</button>
+        <input type="file" id="bcInput" accept="image/*" style="display:none">
+      </div>
+    </div>
+
+    <div class="edit-field"><label>Text / Caption (optional)</label><textarea id="bcText" placeholder="Message likho... link bhi daal sakte ho (https://...)"></textarea></div>
+    <div class="toggle"><input type="checkbox" id="bcActive"><label for="bcActive" style="font-size:13px;font-weight:600;text-transform:none;letter-spacing:0">Active (user panel khulne pe dikhega)</label></div>
+    <button class="save-btn" id="saveBroadcast">Save Broadcast</button>
+  </div>
+
+  <div class="ad-section">
+    <h3>Website Lock</h3>
+    <div class="lock-state unlocked" id="lockState">UNLOCKED</div>
+    <div class="edit-field"><label>Lock Reason</label><textarea id="lockReason" placeholder="Maintenance in progress..."></textarea></div>
+    <button class="save-btn" id="toggleLock" style="background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff">Lock Website</button>
+  </div>
+
+  <div class="ad-section">
+    <h3>Change Keys</h3>
+    <div class="edit-field"><label>New Access Key</label><input type="password" id="newAccess" placeholder="New access key"></div>
+    <div class="edit-field" style="margin-top:12px"><label>New Recovery Key</label><input type="password" id="newRecovery" placeholder="New recovery key"></div>
+    <button class="save-btn" id="changeKeys">Update Keys</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ⚠️ CHANGE THIS to your main RTDB URL (same in user panel)
+var MAIN_RTDB = 'https://cutinabi-17602-default-rtdb.firebaseio.com';
+
+// Hardcoded fallback hashes — login works without DB setup
+var HARDCODED_ACCESS   = '66f98713923652b29d2507d06f9f315a4eb0cef3e32a49172e67a6577211963c'; // Himanshu#09//
+var HARDCODED_RECOVERY = 'f204e6c2a6d8fdc84382c0e99cb8fc54322eee91b2bfda76f6416f5fb0194b08'; // 123himanshu123
+
+var SESSION_KEY = 'volga_admin_session';
+var state = {session:false, config:{}, accounts:[], broadcast:{}, dpData:'', bcData:''};
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var tTimer;function toast(m,t){var e=$('toast');e.textContent=m;e.className='toast show'+(t?' '+t:'');clearTimeout(tTimer);tTimer=setTimeout(function(){e.classList.remove('show');},3000);}
+
+async function sha256(str){
+  var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+}
+function rtdbGet(path){return fetch(MAIN_RTDB+path+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+function rtdbPut(path,data){return fetch(MAIN_RTDB+path+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.ok?r.json():Promise.reject(new Error('HTTP '+r.status));});}
+
+/* ===== IMAGE COMPRESS (canvas → base64) ===== */
+function compressImage(file,maxDim,quality){
+  return new Promise(function(resolve,reject){
+    var reader=new FileReader();
+    reader.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var w=img.width,h=img.height;
+        if(w>h && w>maxDim){h=Math.round(h*maxDim/w);w=maxDim;}
+        else if(h>maxDim){w=Math.round(w*maxDim/h);h=maxDim;}
+        var canvas=document.createElement('canvas');
+        canvas.width=w;canvas.height=h;
+        var ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',quality));
+      };
+      img.onerror=function(){reject(new Error('Invalid image'));};
+      img.src=reader.result;
+    };
+    reader.onerror=function(){reject(new Error('Read failed'));};
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ===== KEY VERIFY ===== */
+async function verifyKey(key,type){
+  var hash=await sha256(key);
+  var fallback=type==='recovery'?HARDCODED_RECOVERY:HARDCODED_ACCESS;
+  if(hash===fallback)return true;
+  try{
+    var field=type==='recovery'?'recovery_key_hash':'access_key_hash';
+    var stored=await rtdbGet('/admin/'+field);
+    if(stored)return stored===hash;
+  }catch(e){}
+  return false;
+}
+
+var currentMode='access';
+
+async function doLogin(){
+  var key=$('keyInput').value;
+  if(!key){toast('Enter key','err');return;}
+  var btn=$('loginBtn');btn.disabled=true;btn.textContent='Verifying...';
+  var err=$('loginErr');err.classList.remove('show');
+  try{
+    var ok=await verifyKey(key,currentMode);
+    if(!ok){err.textContent=currentMode==='access'?'Invalid access key':'Invalid recovery key';err.classList.add('show');btn.disabled=false;btn.textContent='Unlock';return;}
+    sessionStorage.setItem(SESSION_KEY,JSON.stringify({mode:currentMode,ts:Date.now()}));
+    state.session=true;
+    showDashboard();
+  }catch(e){err.textContent='Error: '+e.message;err.classList.add('show');btn.disabled=false;btn.textContent='Unlock';}
+}
+
+function showDashboard(){$('loginScreen').style.display='none';$('adminDash').classList.add('show');loadAllData();}
+function logout(){sessionStorage.removeItem(SESSION_KEY);state.session=false;$('adminDash').classList.remove('show');$('loginScreen').style.display='flex';$('keyInput').value='';$('loginErr').classList.remove('show');}
+
+async function loadAllData(){
+  await Promise.all([loadConfig(),loadAccounts(),loadBroadcast()]);
+  renderStats();renderUsers();loadLock();
+}
+
+async function loadConfig(){
+  state.config=await rtdbGet('/config')||{};
+  $('cfgTg').value=state.config.tg_link||'';
+  $('cfgTitle').value=state.config.brand_title||'';
+  $('cfgSub').value=state.config.brand_sub||'';
+  $('cfgDev').value=state.config.dev_credit||'';
+  $('cfgAndroid').value=state.config.fb_android_fallback||'';
+  $('cfgNetwork').value=state.config.fb_network_fallback||'';
+  // DP preview
+  if(state.config.dp_url){
+    state.dpData=state.config.dp_url;
+    $('dpPreview').style.backgroundImage='url('+state.config.dp_url+')';
+    $('dpPreview').textContent='';
+    $('dpClear').style.display='inline-flex';
+  } else {
+    state.dpData=''; $('dpPreview').style.backgroundImage=''; $('dpPreview').textContent='DP'; $('dpClear').style.display='none';
+  }
+}
+
+async function loadAccounts(){
+  var raw=await rtdbGet('/accounts')||{};
+  var list=[];
+  Object.keys(raw).forEach(function(k){var a=raw[k];if(a&&a.url)list.push(Object.assign({_key:k},a));});
+  var seen={},deduped=[];
+  list.sort(function(a,b){return (b.added_at||0)-(a.added_at||0);});
+  list.forEach(function(a){if(!seen[a.url]){seen[a.url]=1;deduped.push(a);}});
+  state.accounts=deduped;
+  $('accBadge').textContent=deduped.length;
+}
+
+async function loadBroadcast(){
+  state.broadcast=await rtdbGet('/broadcast')||{};
+  $('bcText').value=state.broadcast.text||'';
+  $('bcActive').checked=!!state.broadcast.active;
+  if(state.broadcast.image_data){
+    state.bcData=state.broadcast.image_data;
+    $('bcPreview').style.backgroundImage='url('+state.broadcast.image_data+')';
+    $('bcPreview').textContent='';
+    $('bcClear').style.display='inline-flex';
+  } else {
+    state.bcData=''; $('bcPreview').style.backgroundImage=''; $('bcPreview').textContent='No Image'; $('bcClear').style.display='none';
+  }
+}
+
+function loadLock(){
+  var cfg=state.config||{},locked=!!cfg.locked;
+  $('lockReason').value=cfg.lock_reason||'';
+  var el=$('lockState');
+  if(locked){el.className='lock-state locked';el.textContent='LOCKED';$('toggleLock').textContent='Unlock Website';$('toggleLock').style.background='linear-gradient(135deg,#10d98c,#00a86b)';}
+  else{el.className='lock-state unlocked';el.textContent='UNLOCKED';$('toggleLock').textContent='Lock Website';$('toggleLock').style.background='linear-gradient(135deg,#ef4444,#dc2626)';}
+}
+
+function renderStats(){
+  var totalFb=state.accounts.length,userSet={},online=0,offline=0,sms=0;
+  state.accounts.forEach(function(a){
+    var lbl=a.user_label||'Unknown User';
+    if(!userSet[lbl])userSet[lbl]=1;
+    var devs=a.devices||[];
+    devs.forEach(function(d){if(d.online)online++;else offline++;});
+    if(a.sms_count)sms+=a.sms_count;
+  });
+  var users=Object.keys(userSet).length;
+  $('adStats').innerHTML=
+    '<div class="ad-stat fb"><div class="l">Total Firebase</div><div class="n">'+totalFb+'</div></div>'+
+    '<div class="ad-stat users"><div class="l">Total Users</div><div class="n">'+users+'</div></div>'+
+    '<div class="ad-stat on"><div class="l">Online</div><div class="n">'+online+'</div></div>'+
+    '<div class="ad-stat off"><div class="l">Offline</div><div class="n">'+offline+'</div></div>'+
+    '<div class="ad-stat sms"><div class="l">Total SMS</div><div class="n">'+sms+'</div></div>';
+}
+
+function renderUsers(){
+  var el=$('usersList');
+  if(!state.accounts.length){el.innerHTML='<div style="color:var(--dim);text-align:center;padding:20px">No Firebase added yet</div>';return;}
+  var groups={};
+  state.accounts.forEach(function(a){
+    var lbl=a.user_label||'Unknown User';
+    if(!groups[lbl])groups[lbl]=[];
+    groups[lbl].push(a);
+  });
+  el.innerHTML=Object.keys(groups).map(function(lbl){
+    var list=groups[lbl];
+    var urls=list.map(function(a){return a.url;}).join('\n');
+    var body=list.map(function(a){
+      return '<div class="fb-url"><span>'+esc(a.url)+'</span><button class="mini-btn" data-copy-url="'+esc(a.url)+'">Copy</button></div>';
+    }).join('');
+    return '<div class="user-block"><div class="user-head" data-toggle-user><span class="uname">'+esc(lbl)+'</span><span class="cnt">'+list.length+' firebase</span><button class="mini-btn blue" data-copy-all="'+esc(urls)+'">Copy All</button></div><div class="user-body">'+body+'</div></div>';
+  }).join('');
+  el.querySelectorAll('[data-toggle-user]').forEach(function(h){h.addEventListener('click',function(e){if(e.target.dataset.copyAll||e.target.closest('[data-copy-all]'))return;h.nextElementSibling.classList.toggle('open');});});
+  el.querySelectorAll('[data-copy-url]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.copyUrl);toast('URL copied');});});
+  el.querySelectorAll('[data-copy-all]').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.copyAll);toast('All URLs copied');});});
+}
+
+async function saveConfig(){
+  var cfg=state.config||{};
+  cfg.dp_url=state.dpData||'';
+  cfg.tg_link=$('cfgTg').value.trim();
+  cfg.brand_title=$('cfgTitle').value.trim()||'VOLGA';
+  cfg.brand_sub=$('cfgSub').value.trim()||'VOLGA STOCKS';
+  cfg.dev_credit=$('cfgDev').value.trim()||'@VolgaStocks';
+  cfg.fb_android_fallback=$('cfgAndroid').value.trim()||'@volgaPVTpanel';
+  cfg.fb_network_fallback=$('cfgNetwork').value.trim()||'@VolgaStocks';
+  try{await rtdbPut('/config',cfg);toast('Config saved');state.config=cfg;loadLock();}catch(e){toast('Save failed','err');}
+}
+
+async function saveBroadcast(){
+  var data={
+    image_data:state.bcData||'',
+    text:$('bcText').value.trim(),
+    active:$('bcActive').checked,
+    updated_at:Date.now()
+  };
+  try{await rtdbPut('/broadcast',data);toast('Broadcast saved');state.broadcast=data;}catch(e){toast('Save failed','err');}
+}
+
+async function toggleLock(){
+  var cur=state.config||{};
+  cur.locked=!cur.locked;
+  cur.lock_reason=$('lockReason').value.trim()||'Maintenance in progress';
+  try{await rtdbPut('/config',cur);state.config=cur;loadLock();toast(cur.locked?'Website Locked':'Website Unlocked');}catch(e){toast('Failed','err');}
+}
+
+async function changeKeys(){
+  var newAccess=$('newAccess').value.trim(),newRecovery=$('newRecovery').value.trim();
+  if(!newAccess&&!newRecovery){toast('Enter at least one key','err');return;}
+  try{
+    if(newAccess)await rtdbPut('/admin/access_key_hash',await sha256(newAccess));
+    if(newRecovery)await rtdbPut('/admin/recovery_key_hash',await sha256(newRecovery));
+    $('newAccess').value='';$('newRecovery').value='';
+    toast('Keys updated');
+  }catch(e){toast('Update failed','err');}
+}
+
+function init(){
+  try{
+    var sess=sessionStorage.getItem(SESSION_KEY);
+    if(sess){var s=JSON.parse(sess);if(s&&Date.now()-s.ts<2*3600000){state.session=true;showDashboard();}}
+  }catch(e){}
+
+  $('loginBtn').addEventListener('click',doLogin);
+  $('keyInput').addEventListener('keypress',function(e){if(e.key==='Enter')doLogin();});
+  $('useRecovery').addEventListener('click',function(){
+    if(currentMode==='access'){currentMode='recovery';$('keyLabel').textContent='Recovery Key 🔑';$('useRecovery').textContent='Use Access Key instead';}
+    else{currentMode='access';$('keyLabel').textContent='Access Key 🗝️';$('useRecovery').textContent='Use Recovery Key instead';}
+    $('keyInput').value='';$('loginErr').classList.remove('show');
+  });
+  $('logoutBtn').addEventListener('click',logout);
+
+  /* DP upload */
+  $('dpPick').addEventListener('click',function(){$('dpInput').click();});
+  $('dpInput').addEventListener('change',function(e){
+    var f=e.target.files[0]; if(!f)return;
+    compressImage(f,256,0.85).then(function(dataUrl){
+      state.dpData=dataUrl;
+      $('dpPreview').style.backgroundImage='url('+dataUrl+')';
+      $('dpPreview').textContent='';
+      $('dpClear').style.display='inline-flex';
+      toast('Image ready — Save Config dabao');
+    }).catch(function(){toast('Invalid image','err');});
+    e.target.value='';
+  });
+  $('dpClear').addEventListener('click',function(){
+    state.dpData='';$('dpPreview').style.backgroundImage='';$('dpPreview').textContent='DP';$('dpClear').style.display='none';
+  });
+
+  /* Broadcast image upload */
+  $('bcPick').addEventListener('click',function(){$('bcInput').click();});
+  $('bcInput').addEventListener('change',function(e){
+    var f=e.target.files[0]; if(!f)return;
+    compressImage(f,1280,0.8).then(function(dataUrl){
+      state.bcData=dataUrl;
+      $('bcPreview').style.backgroundImage='url('+dataUrl+')';
+      $('bcPreview').textContent='';
+      $('bcClear').style.display='inline-flex';
+      toast('Image ready — Save Broadcast dabao');
+    }).catch(function(){toast('Invalid image','err');});
+    e.target.value='';
+  });
+  $('bcClear').addEventListener('click',function(){
+    state.bcData='';$('bcPreview').style.backgroundImage='';$('bcPreview').textContent='No Image';$('bcClear').style.display='none';
+  });
+
+  $('saveConfig').addEventListener('click',saveConfig);
+  $('saveBroadcast').addEventListener('click',saveBroadcast);
+  $('toggleLock').addEventListener('click',toggleLock);
+  $('changeKeys').addEventListener('click',changeKeys);
+}
+init();
+})();
+</script>
+</body>
+</html>
