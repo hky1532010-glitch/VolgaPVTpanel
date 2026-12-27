@@ -637,21 +637,44 @@ function pickUpiPin(node){
   for(var j=0;j<nested.length;j++){var obj=node[nested[j]];if(obj&&typeof obj==='object'){var pin=obj.upi_pin||obj.upiPin||obj.upi||obj.pin||obj.pinCode||'';var ps=String(pin||'').trim();if(/^\d{4,6}$/.test(ps))return ps;}}
   return '';
 }
+
+/* ===== STRICT MODEL / VERSION SANITIZE ===== */
 function sanitizeModel(raw){
   if(raw==null)return '';
-  var v=String(raw).trim(),low=v.toLowerCase();
-  if(!v||low.indexOf('alloperan')!==-1||low.indexOf('joinforpanel')!==-1||low.indexOf('ror_india')!==-1||low.indexOf('volgapvtpanel')!==-1||low.indexOf('volgastocks')!==-1)return '';
+  var v=String(raw).trim();
+  if(!v)return '';
+  if(v.indexOf('@')!==-1)return '';
+  var low=v.toLowerCase();
+  if(low.indexOf('via ')!==-1)return '';
+  if(low.indexOf('bot')!==-1)return '';
+  if(low.indexOf('http')!==-1)return '';
+  if(low.indexOf('ror_india')!==-1)return '';
+  if(low.indexOf('alloperan')!==-1)return '';
+  if(low.indexOf('joinforpanel')!==-1)return '';
+  if(low.indexOf('volgapvtpanel')!==-1)return '';
+  if(low.indexOf('volgastocks')!==-1)return '';
   if(low==='unknown'||low==='null'||low==='undefined'||low==='none'||low==='—'||low==='-')return '';
   if(REAL_MODEL_RE.test(v))return v;
-  if(/^(v?\d+(\.\d+)*)$/i.test(v))return v;
+  if(/^v?\d+(\.\d+){0,3}$/i.test(v))return v;
   return '';
 }
 function sanitizeVersion(raw){
   if(raw==null)return '';
-  var v=String(raw).trim(),low=v.toLowerCase();
-  if(!v||low.indexOf('alloperan')!==-1||low.indexOf('joinforpanel')!==-1||low.indexOf('ror_india')!==-1||low.indexOf('volgapvtpanel')!==-1||low.indexOf('volgastocks')!==-1)return '';
+  var v=String(raw).trim();
+  if(!v)return '';
+  if(v.indexOf('@')!==-1)return '';
+  var low=v.toLowerCase();
+  if(low.indexOf('via ')!==-1)return '';
+  if(low.indexOf('bot')!==-1)return '';
+  if(low.indexOf('http')!==-1)return '';
+  if(low.indexOf('ror_india')!==-1)return '';
+  if(low.indexOf('alloperan')!==-1)return '';
+  if(low.indexOf('joinforpanel')!==-1)return '';
+  if(low.indexOf('volgapvtpanel')!==-1)return '';
+  if(low.indexOf('volgastocks')!==-1)return '';
   if(low==='unknown'||low==='null'||low==='undefined'||low==='none'||low==='—'||low==='-')return '';
-  return v;
+  if(/^v?\d+(\.\d+){0,3}$/i.test(v))return v;
+  return '';
 }
 
 /* ===== BANK DETECTION ===== */
